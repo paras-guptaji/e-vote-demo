@@ -47,11 +47,27 @@ export default class Home extends Component {
 
       // Get the contract instance.
       const networkId = await web3.eth.net.getId();
-      const deployedNetwork = Election.networks[networkId];
-      const instance = new web3.eth.Contract(
-        Election.abi,
-        deployedNetwork && deployedNetwork.address
-      );
+
+// try exact network id first
+let deployedNetwork = Election.networks[networkId];
+
+// fallback: if not found, use the first deployed network entry in the artifact
+if (!deployedNetwork) {
+  const networkIds = Object.keys(Election.networks || {});
+  if (networkIds.length > 0) {
+    deployedNetwork = Election.networks[networkIds[0]];
+    console.warn(`Using fallback deployed network id ${networkIds[0]}`);
+  } else {
+    // no deployment info at all
+    console.error("No network entries found in Election.json");
+  }
+}
+
+const instance = new web3.eth.Contract(
+  Election.abi,
+  deployedNetwork && deployedNetwork.address
+);
+
 
       // Set web3, accounts, and contract to the state, and then proceed with an
       // example of interacting with the contract's methods.
